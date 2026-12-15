@@ -418,7 +418,6 @@ def subsetSumCBTM : CBTM := {
   alphabet := {F4.zero, F4.one, F4.alpha, F4.beta}
   transition := fun p => transition4 p.1 p.2.1
   blankSym := F4.zero
-  h_blank_in_alphabet := by simp [F4.zero]
   h_start_in_states := by
     dsimp [states4, encodeState, VerifierSym.qStart, qBound, stepsPerSym, regBound]
     norm_num

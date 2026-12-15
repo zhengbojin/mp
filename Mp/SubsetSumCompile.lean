@@ -388,7 +388,9 @@ def subsetSumNTM2 : NTM2 := {
   alphabet := subsetSumCBTM.alphabet
   transition := fun (q, s, _i) => (subsetSumCBTM.transition (q, s, 0)).image cbtmResultToTriple
   blankSym := subsetSumCBTM.blankSym
-  h_blank_in_alphabet := subsetSumCBTM.h_blank_in_alphabet
+  h_blank_in_alphabet := by
+    show F4.zero ∈ ({F4.zero, F4.one, F4.alpha, F4.beta} : Finset F4)
+    simp
   h_start_in_states := subsetSumCBTM.h_start_in_states
   h_accept_subset := subsetSumCBTM.h_accept_subset
   h_reject_subset := subsetSumCBTM.h_reject_subset
@@ -438,8 +440,8 @@ theorem cbtm_eq_of_fields {M₁ M₂ : CBTM}
     (h3 : M₁.acceptStates = M₂.acceptStates) (h4 : M₁.rejectStates = M₂.rejectStates)
     (h5 : M₁.alphabet = M₂.alphabet) (h6 : M₁.transition = M₂.transition)
     (h7 : M₁.blankSym = M₂.blankSym) : M₁ = M₂ := by
-  rcases M₁ with ⟨a1, a2, a3, a4, a5, a6, a7, p1, p2, p3, p4, p5, p6, p7, p8, p9⟩
-  rcases M₂ with ⟨b1, b2, b3, b4, b5, b6, b7, q1, q2, q3, q4, q5, q6, q7, q8, q9⟩
+  rcases M₁ with ⟨a1, a2, a3, a4, a5, a6, a7, p1, p2, p3, p4, p5, p6, p7, p8⟩
+  rcases M₂ with ⟨b1, b2, b3, b4, b5, b6, b7, q1, q2, q3, q4, q5, q6, q7, q8⟩
   cases h1
   cases h2
   cases h3

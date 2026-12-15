@@ -76,14 +76,12 @@ def noMarkDomain : Set (List F4) :=
 -- §2 P 的两层（均为判定类：要求域内停机）
 -- ============================================================================
 
-/-- `CBTM0`（位置无关 + 字母表恰为 `{0,1}`）蕴含 `IsRestricted`。 -/
-lemma CBTM.IsCBTM0.blank_mem {N : CBTM} (h : CBTM.IsCBTM0 N) :
-    N.blankSym ∈ ({F4.zero, F4.one} : Finset F4) := by
-  have hb := N.h_blank_in_alphabet
-  rwa [h.alphabet_eq] at hb
+/-- `CBTM0`（位置无关 + 字母表恰为 `{0,1}`）蕴含 `IsRestricted`。
 
+    注（2026-12-15）：`IsRestricted` 不再含 blank ∈ alphabet 字段（ATM 层 blank = sep/α）；
+    `CBTM0` 的 blank 不参与该蕴含。 -/
 lemma CBTM.IsCBTM0.toIsRestricted {N : CBTM} (h : CBTM.IsCBTM0 N) : CBTM.IsRestricted N := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · intro s hs
     rw [h.alphabet_eq] at hs
     exact hs
@@ -95,9 +93,6 @@ lemma CBTM.IsCBTM0.toIsRestricted {N : CBTM} (h : CBTM.IsCBTM0 N) : CBTM.IsRestr
       simp [F4.im, F4.one]
   · intro q s i hs
     exact h.card_one q s i hs
-  · show N.blankSym ∈ N.alphabet
-    rw [h.alphabet_eq]
-    exact CBTM.IsCBTM0.blank_mem h
 
 /-- `P_cb`：**`CBTM|0`**（字母表 = `{0,1}`、转移单值、**位置无关**）∧ 对齐域多项式
     ∧ **对齐域停机** ∧ 对齐域判定。

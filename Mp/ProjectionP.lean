@@ -93,9 +93,10 @@ def Sim (N : CBTM) (h : CBTM.IsCBTM0 N) (x : List F4) (cfg : CBTMConfig N x)
   (∀ i : ℤ, cfg.tape i = dcfg.tape.read i) ∧
   (∀ i : ℤ, cfg.tape i ∈ N.alphabet)
 
-/-- 初始格局满足模拟关系。 -/
+/-- 初始格局满足模拟关系；需 `hblank : N.blankSym ∈ N.alphabet`（如 blank=zero 的经典投影）。
+    注：ATM 层 blank = sep = α ∉ |0 读字母表，不在此同构范围（见 `accepts_iff` 文档）。 -/
 lemma sim_init {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
-    (hx : ∀ s ∈ x, s ∈ N.alphabet) :
+    (hx : ∀ s ∈ x, s ∈ N.alphabet) (hblank : N.blankSym ∈ N.alphabet) :
     Sim N h x (initialConfig N x) (DTMInitialConfig (projDTM N h) x) := by
   refine ⟨rfl, rfl, ?_, ?_⟩
   · intro i
@@ -105,7 +106,7 @@ lemma sim_init {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
     simp only [initialConfig, initialTapeOf, projDTM, CBTM.toClassicDTM]
     by_cases hi : 0 ≤ i ∧ i.toNat < x.length
     · simp only [hi, dif_pos]; exact hx _ (List.get_mem x ⟨i.toNat, hi.2⟩)
-    · simp only [hi, dif_neg, not_false_iff]; exact N.h_blank_in_alphabet
+    · simp only [hi, dif_neg, not_false_iff]; exact hblank
 
 /-- 前向一步：CBTM 一步 ⇒ DTM 一步（保持不变量）。 -/
 lemma sim_step_fwd {N : CBTM} (h : CBTM.IsCBTM0 N) {x : List F4}
@@ -182,7 +183,7 @@ lemma mem_zero_one_of_mem_alphabet {N : CBTM} (h : CBTM.IsCBTM0 N) {s : F4}
 
 /-- 前向：CBTM 可达路径 ⇒ 同步数的 DTM 可达路径，终局满足模拟关系。 -/
 lemma path_forward {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
-    (hx : ∀ s ∈ x, s ∈ N.alphabet) :
+    (hx : ∀ s ∈ x, s ∈ N.alphabet) (hblank : N.blankSym ∈ N.alphabet) :
     ∀ (π : ComputationPath) (cfg : CBTMConfig N x),
       TapeReachablePath N x π cfg →
       ∃ (π' : List DTMTransitionStep) (dcfg : DTMConfig (projDTM N h)),
@@ -190,7 +191,7 @@ lemma path_forward {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
         Sim N h x cfg dcfg := by
   intro π cfg hp
   induction hp with
-  | nil => exact ⟨[], _, DTMTapeReachablePath.nil, rfl, sim_init h x hx⟩
+  | nil => exact ⟨[], _, DTMTapeReachablePath.nil, rfl, sim_init h x hx hblank⟩
   | cons π₀ step cfg hpath hfrom hread hres ih =>
       obtain ⟨π', dcfg, hdtm, hlen, hsim⟩ := ih
       have hsimK := hsim
@@ -236,14 +237,14 @@ lemma path_forward {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
 
 /-- 后向：DTM 可达路径 ⇒ 同步数的 CBTM 可达路径，终局满足模拟关系。 -/
 lemma path_backward {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
-    (hx : ∀ s ∈ x, s ∈ N.alphabet) :
+    (hx : ∀ s ∈ x, s ∈ N.alphabet) (hblank : N.blankSym ∈ N.alphabet) :
     ∀ (π : List DTMTransitionStep) (dcfg : DTMConfig (projDTM N h)),
       DTMTapeReachablePath (projDTM N h) x π dcfg →
       ∃ (π' : ComputationPath) (cfg : CBTMConfig N x),
         TapeReachablePath N x π' cfg ∧ π'.length = π.length ∧ Sim N h x cfg dcfg := by
   intro π dcfg hp
   induction hp with
-  | nil => exact ⟨[], _, TapeReachablePath.nil, rfl, sim_init h x hx⟩
+  | nil => exact ⟨[], _, TapeReachablePath.nil, rfl, sim_init h x hx hblank⟩
   | cons π₀ step cfg hpath hfrom hread hpos hres ih =>
       obtain ⟨π', cfgc, hcbtm, hlen, hsim⟩ := ih
       have hsimK := hsim
@@ -281,16 +282,20 @@ lemma path_backward {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
 -- §4 主定理：二进制域上的接受一致
 -- ============================================================================
 
-/-- **机器级投影（P 侧）**：CBTM|0 与 DTM 在二进制域上接受同一批输入。 -/
+/-- **机器级投影（P 侧）**：CBTM|0 与 DTM 在二进制域上接受同一批输入。
+
+    前提 `hblank : N.blankSym ∈ N.alphabet`：模拟不变量要求所有格（含输入外空白）在字母表内。
+    对 ATM 层 `blank = sep = α ∉ {zero,one}` 的机器，此同构不适用；该情形下 |0 机器读空白即
+    读字母表外符号（无转移），与全 DTM 的空白读数不同（见 `SepAxiom` 与用户口径）。 -/
 theorem accepts_iff {N : CBTM} (h : CBTM.IsCBTM0 N) (x : List F4)
-    (hx : ∀ s ∈ x, s ∈ N.alphabet) :
+    (hx : ∀ s ∈ x, s ∈ N.alphabet) (hblank : N.blankSym ∈ N.alphabet) :
     N.tapeAccepts x ↔ (projDTM N h).acceptsTape x := by
   constructor
   · rintro ⟨π, cfg, hpath, hacc⟩
-    obtain ⟨π', dcfg, hdtm, hlen, hsim⟩ := path_forward h x hx π cfg hpath
+    obtain ⟨π', dcfg, hdtm, hlen, hsim⟩ := path_forward h x hx hblank π cfg hpath
     exact ⟨π', dcfg, hdtm, by rw [← hsim.1]; exact hacc⟩
   · rintro ⟨π, dcfg, hpath, hacc⟩
-    obtain ⟨π', cfg, hcbtm, hlen, hsim⟩ := path_backward h x hx π dcfg hpath
+    obtain ⟨π', cfg, hcbtm, hlen, hsim⟩ := path_backward h x hx hblank π dcfg hpath
     exact ⟨π', cfg, hcbtm, by rw [hsim.1]; exact hacc⟩
 
 end ProjP

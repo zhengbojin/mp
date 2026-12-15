@@ -28,6 +28,7 @@ import Mp.ATMBasic
 import Mp.ATMBridge
 import Mp.ATMTransfer
 import Mp.ATMAssembly
+import Mp.BlankSep
 import Mp.ProjectionP
 import Mp.ClassicalProjection
 import Mp.SepAxiom

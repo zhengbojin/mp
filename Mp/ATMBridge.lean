@@ -129,7 +129,6 @@ def ClassicDTM.toCBTM (M : ClassicDTM)
     alphabet := {F4.zero, F4.one}
     transition := M.toCBTMTrans
     blankSym := F4.zero
-    h_blank_in_alphabet := by simp
     h_start_in_states := M.h_start_in_states
     h_accept_subset := M.h_accept_subset
     h_reject_subset := M.h_reject_subset
@@ -207,12 +206,11 @@ theorem exists_CBTM0_iso_DTM (M : ClassicDTM)
           simp [N, ClassicDTM.toCBTM]]
       exact Finset.card_singleton _
   have hrest : CBTM.IsRestricted N := by
-    refine ⟨?_, ?_, hcard, ?_⟩
+    refine ⟨?_, ?_, hcard⟩
     · intro s hs
       rcases hmem (by simpa [N, ClassicDTM.toCBTM] using hs) with rfl | rfl <;> simp
     · intro s hs
       rcases hmem (by simpa [N, ClassicDTM.toCBTM] using hs) with rfl | rfl <;> simp [F4.im, F4.zero, F4.one]
-    · simp [N, ClassicDTM.toCBTM]
   exact ⟨N, ⟨{
     h_restricted := hrest
     h_states_eq := rfl
@@ -292,16 +290,16 @@ noncomputable def CBTM.toClassicDTM (N : CBTM) (h : CBTM.IsCBTM0 N) : ClassicDTM
       · simpa [CBTM.toClassicDTMTrans, dif_neg hs] using N.h_start_in_states
     h_alphabet_all := rfl }
 
-/-- 逆方向存在性：每个 CBTM0（+ 空白在字母表内）同构于某个 DTM。 -/
-theorem exists_ClassicDTM_iso_restrictedCBTM (N : CBTM) (h : CBTM.IsCBTM0 N)
-    (hblank : N.blankSym ∈ ({F4.zero, F4.one} : Finset F4)) :
+/-- 逆方向存在性：每个 CBTM0 同构于某个 DTM（空白由 `toClassicDTM` 取 `N.blankSym`；
+    同构不含空白约束，`blank ∈ alphabet` 只在 `ProjectionP` 的模拟不变量中用到）。 -/
+theorem exists_ClassicDTM_iso_restrictedCBTM (N : CBTM) (h : CBTM.IsCBTM0 N) :
     ∃ (M : ClassicDTM), Nonempty (StructIsoClassicDTM M N) := by
   have hmem {s : F4} (hs : s ∈ ({F4.zero, F4.one} : Finset F4)) :
       s = F4.zero ∨ s = F4.one := by
     simpa [Finset.mem_insert, Finset.mem_singleton] using hs
   let M := N.toClassicDTM h
   have hrest : CBTM.IsRestricted N := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_⟩
     · intro s hs
       rw [h.alphabet_eq] at hs
       exact hs
@@ -310,7 +308,6 @@ theorem exists_ClassicDTM_iso_restrictedCBTM (N : CBTM) (h : CBTM.IsCBTM0 N)
       rcases hmem hs with rfl | rfl <;> simp [F4.im, F4.zero, F4.one]
     · intro q s i hs
       exact h.card_one q s i hs
-    · simpa [h.alphabet_eq] using hblank
   refine ⟨M, ⟨{
     h_restricted := hrest
     h_states_eq := rfl

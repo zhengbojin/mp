@@ -71,8 +71,9 @@ structure CBTM : Type where
   alphabet    : Finset F4
   /-- 转移依赖磁头位置：(q, 读符号, 磁头位置) → 结果集。 -/
   transition  : ℕ × F4 × ℤ → Finset CBTMTransResult
+  /-- 空白符号。**不要求 ∈ alphabet**：ATM 层 blank = sep 的纸带像 α（Im=1），
+      不在 |0 层读字母表 {zero, one} 内；机器读空白即读字母表外符号（无转移）。 -/
   blankSym    : F4
-  h_blank_in_alphabet : blankSym ∈ alphabet
   h_start_in_states   : startState ∈ states
   h_accept_subset     : acceptStates ⊆ states
   h_reject_subset     : rejectStates ⊆ states
@@ -139,12 +140,15 @@ def CBTM.accepts (M : CBTM) (x : List F4) : Prop :=
 -- §2.6 复杂度类辅助谓词
 -- ===========================================================================
 
-/-- 受限 CBTM：字母表仅含实部符号，转移确定（无分支）。 -/
+/-- 受限 CBTM：字母表仅含实部符号，转移确定（无分支）。
+
+    注（2026-12-15 用户裁决）：**blankSym 不要求 ∈ alphabet**——ATM 层的 blank 是
+    `sep` 的纸带像 `α`（`Im = 1`），不在 |0 层读字母表 `{zero, one}` 内。
+    用户给出的 P/NP 引擎：读到 `sep` 后在机器内转换成 `alpha`（读 `alpha` 即分支）。 -/
 structure CBTM.IsRestricted (M : CBTM) : Prop where
   h_alphabet_subset : M.alphabet ⊆ {F4.zero, F4.one}
   h_alphabet_im_false : ∀ s, s ∈ M.alphabet → F4.im s = false
   h_card_one : ∀ q s i, s ∈ M.alphabet → (M.transition (q, s, i)).card = 1
-  h_blank_in_alphabet : M.blankSym ∈ M.alphabet
 
 /-- 多项式界：存在 k，∀ n，p n ≤ n^k + k（标准多项式形态，足够宽松）。
     真实多项式时间定义（替换旧占位 `= True`）见 Mp.IVM（依赖磁带语义 TapeReachablePath，
@@ -210,9 +214,6 @@ def NTM2.toCBTM (A : NTM2) : CBTM :=
   alphabet    := {F4.zero, F4.one, F4.alpha, F4.beta}
   transition  := NTM2.toCBTMTrans A
   blankSym    := A.blankSym
-  h_blank_in_alphabet := by
-    rcases A.blankSym with ⟨r, im⟩ <;> cases r <;> cases im <;>
-      simp [F4.zero, F4.one, F4.alpha, F4.beta]
   h_start_in_states   := A.h_start_in_states
   h_accept_subset     := A.h_accept_subset
   h_reject_subset     := A.h_reject_subset

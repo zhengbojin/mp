@@ -311,7 +311,7 @@ lemma tapeReachable_steps_im_false {M : CBTM} {x : List F4} {π : ComputationPat
     {cfg : CBTMConfig M x} (h_rest : CBTM.IsRestricted M)
     (h : TapeReachablePath M x π cfg) :
     ∀ step ∈ π, F4.im step.readSym = false := by
-  rcases h_rest with ⟨_, h_alphabet_im_false, _, _⟩
+  rcases h_rest with ⟨_, h_alphabet_im_false, _⟩
   intro step hstep
   exact h_alphabet_im_false step.readSym (tapeReachablePath_read_in_alphabet h step hstep)
 
