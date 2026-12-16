@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Bojin Zheng. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bojin Zheng, Jingwen Zheng
+-/
 /- A2 桥（A2 公理消去的核心定理）：F4 符号版 + 直铺输入 + 符号驱动分支。
    输入 = F4 串（2bit 符号，空白符在符号集内自带编码）；NTM2 与 CBTM 同字母表、
    同格局（state, tape, headPos）、转移恒等翻译 → 同构桥恒等。

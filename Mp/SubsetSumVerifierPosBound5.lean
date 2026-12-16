@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Bojin Zheng. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bojin Zheng, Jingwen Zheng
+-/
 -- ============================================================================
 -- 模块 5:A-2 成品层(L3″-gS)— W2 线
 --   §1 可达态归类(33 态)                    §2 gS 版无101 + 101 排除件

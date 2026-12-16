@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Bojin Zheng. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bojin Zheng, Jingwen Zheng
+-/
 -- ============================================================================
 -- T16:条款⑤(尾缀无关)—— subsetSumNTM2_hrel2
 --   .1:原 ⟹ 尾缀版(消费 SubsetSumInNP:443);.2:尾缀版 ⟹ 原(消费 :420)

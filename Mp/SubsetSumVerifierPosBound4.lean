@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Bojin Zheng. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bojin Zheng, Jingwen Zheng
+-/
 -- ============================================================================
 -- 模块 3:主循环态头域联合归纳(左右边界符之间,负区准备)
 --   自含:辅助引理 + 表级件 + 主定理(a2p_EProp 顶层 17 个合取分量)

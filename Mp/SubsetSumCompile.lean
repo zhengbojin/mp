@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Bojin Zheng. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bojin Zheng, Jingwen Zheng
+-/
 /- 编译正确性（阶段 1）：Sym 层验证器 → CBTM 层（subsetSumCBTM）的完备性提升，
    与 CBTM 层 → Sym 层的投影组装（可靠性方向见后续阶段；htrap 需要
    transition4 陷阱逃逸分析，见文件尾注释）。 -/
